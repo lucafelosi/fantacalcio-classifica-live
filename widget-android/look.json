@@ -1,0 +1,56 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "For each of my 2 fantasy football teams (Alfa Acciai, Ori Martin): provisional position in the matchday out of 94 teams, points made so far, simulated final score (6 for each player still to play), gap from first place; matchday number and how many of 10 matches have votes",
+  "asked": "i due loghi relativi alle due squadre; il punteggio, la somma dei giocatori che hanno già giocato; il punteggio simulato, se tutti i giocatori prendessero 6; la distanza dal primo posto",
+  "theme": null,
+  "manner": null,
+  "play": false,
+  "build": "rates",
+  "ideas": [
+    {
+      "name": "Two team bands",
+      "body": "split: one band per team, each a colored plate with the team name and its position as the large number",
+      "move": "split",
+      "holds": "each band shows one team: position large, points, simulated score and gap from first beside it",
+      "own": true,
+      "ground": "#14161B #E30613 #FFFFFF #2A2D35; night #0E1014 #E30613 #FFFFFF #23262D",
+      "rows": "team name over one line: points, simulated, gap",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Position digits",
+      "body": "split: two large position numbers side by side like a scoreboard, team name above each",
+      "move": "digits",
+      "holds": "each digit block is the team's position; small lines under it carry points, simulated and gap",
+      "own": true,
+      "ground": "#FFFFFF #E30613 #14161B #F1F2F4; night #14161B #FF4A55 #FFFFFF #23262D",
+      "rows": "label left, value right, one size",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Ranking lane",
+      "body": "level: one lane from 94th to 1st with a marker for each team at its position",
+      "move": "lane",
+      "holds": "marker place on the lane shows the position among 94; numbers under the lane give points, simulated and gap",
+      "own": true,
+      "ground": "#F6F4F1 #E30613 #14161B #E7E3DD; night #17181C #FF4A55 #FFFFFF #26282E",
+      "rows": "team name, then values in one line",
+      "fit": 3,
+      "calm": false
+    },
+    {
+      "name": "Plain two rows",
+      "body": "list: a short head with the matchday, then one row per team with position and scores in type only",
+      "move": "bars",
+      "holds": "each row is a team: position first, then points, simulated score and gap",
+      "own": false,
+      "ground": "#FFFFFF #1F5FBF #14161B #EEF1F5; night #14161B #8AB4F8 #FFFFFF #23262D",
+      "rows": "name bold, meta line soft under it",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}
