@@ -1,0 +1,44 @@
+{
+  "leagueAlias": "fantabeardman",
+  "stagione": "2026-27",
+  "mieSquadre": [
+    "ALFA ACCIAI",
+    "ORI MARTIN"
+  ],
+  "fonteVoti": 0,
+  "regole": {
+    "gol": 3,
+    "rigoreSegnato": 3,
+    "assist": 1,
+    "portaInviolata": 1,
+    "rigoreParato": 3,
+    "golSubito": -1,
+    "ammonizione": -0.5,
+    "espulsione": -1,
+    "autogol": -2,
+    "rigoreSbagliato": -3,
+    "maxSostituzioni": 5,
+    "modificatoreDifesa": [
+      [
+        7,
+        6
+      ],
+      [
+        6.75,
+        4.5
+      ],
+      [
+        6.5,
+        3
+      ],
+      [
+        6.25,
+        2
+      ],
+      [
+        6,
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+name: Aggiorna classifica
+
+on:
+  schedule:
+    - cron: "*/15 10-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scarica le formazioni dal Drive
+        id: formazioni
+        env:
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+        run: |
+          giornata=$(node src/drive.js "$DRIVE_FOLDER_ID" "$RUNNER_TEMP/formazioni.csv")
+          echo "giornata=$giornata" >> "$GITHUB_OUTPUT"
+      - name: Scarica i voti pubblici
+        run: |
+          stagione=$(node -p "require('./config.json').stagione")
+          curl -sS -L -m 60 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -H "Accept-Language: it-IT,it;q=0.9" \
+            -o "$RUNNER_TEMP/voti.html" -w "voti: %{http_code} %{size_download} byte\n" \
+            "https://www.fantacalcio.it/voti-fantacalcio-serie-a/${stagione}/${{ steps.formazioni.outputs.giornata }}"
+      - name: Calcola la classifica
+        run: node src/aggiorna.js "$RUNNER_TEMP/formazioni.csv" "$RUNNER_TEMP/voti.html" risultato.json "${{ steps.formazioni.outputs.giornata }}"
+      - name: Pubblica il risultato
+        run: |
+          if [ -z "$(git status --porcelain risultato.json)" ]; then echo "niente da pubblicare"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add risultato.json
+          git commit -q -m "Aggiorna il risultato"
+          git push -q
