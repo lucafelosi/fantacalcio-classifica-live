@@ -10,7 +10,7 @@ const SHIRT = { "ALFA ACCIAI": [["#FFFFFF", BODY], ["#E1121A", NECK], ["#E1121A"
 const shirt = (nome, w) => Canvas(M.size(w, w * 0.96).semantics({ contentDescription: "Maglia" }), { viewport: [100, 96] }, d => (SHIRT[nome] ?? []).forEach(([c, p]) => d.drawPath({ path: Path(p), color: Color(c) })));
 // SYSTEM. K: the colors. E = edge(ctx).
 const edge = ctx => (ctx.width < 150 || ctx.height < 130 ? 16 : 20);
-const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
+const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(size >= 15 && !more?.fontFamily ? { fontFamily: FontFamily.Serif, fontWeight: FontWeight.Bold } : {}), ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
 const mono = (text, color, m = M) => say(String(text).toUpperCase(), 13, FontWeight.Medium, color, m, { fontFamily: FontFamily.Monospace });   // labels: capitals in the fixed-width face
 const well = (K, m, ...kids) => Column(m.background(K.box, RoundedCornerShape(16)).padding({ horizontal: 14, vertical: 12 }), ...kids);
 const disc = (icon, says, onClick, fill, ink, m = M, size = 40, enabled = true) => FilledIconButton(m.size(size), { onClick, enabled, colors: IconButtonDefaults.filledIconButtonColors({ containerColor: fill, contentColor: ink }) }, Icon(icon, M.size(20), { bold: true, contentDescription: says }));
