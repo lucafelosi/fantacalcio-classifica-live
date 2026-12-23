@@ -2,7 +2,7 @@
   "harness": "2.0",
   "platform": "android",
   "name": "Classifica Fantacalcio",
-  "prompt": "Un widget per la mia lega di fantacalcio con le mie due squadre, Alfa Acciai e Ori Martin: la posizione provvisoria nella giornata, il punteggio dei giocatori che hanno già giocato, il punteggio simulato se tutti gli altri prendessero 6, e la distanza dal primo posto. I dati arrivano da un file pubblico aggiornato ogni 15 minuti. Vorrei i due loghi delle squadre. Aggiungi anche la posizione delle due squadre nella classifica generale. Nuovo aspetto: fondo scuro, una riga per squadra, la maglia della squadra disegnata con i suoi colori e senza marchi, la posizione grande a destra. Togli il punteggio simulato.",
+  "prompt": "Un widget per la mia lega di fantacalcio con le mie due squadre, Alfa Acciai e Ori Martin: la posizione provvisoria nella giornata, il punteggio dei giocatori che hanno già giocato, il punteggio simulato se tutti gli altri prendessero 6, e la distanza dal primo posto. I dati arrivano da un file pubblico aggiornato ogni 15 minuti. Vorrei i due loghi delle squadre. Aggiungi anche la posizione delle due squadre nella classifica generale. Nuovo aspetto: fondo scuro, una riga per squadra, la maglia della squadra disegnata con i suoi colori e senza marchi, la posizione grande a destra. Togli il punteggio simulato. Usa due caratteri insieme, come in un widget meteo che mi piace: numeri grandi in grassetto e etichette in maiuscolo a larghezza fissa.",
   "look": {
     "level": 3,
     "style": "Team lines",
@@ -11,7 +11,7 @@
     "hero": "Each team's shirt and name, its matchday position large at the end",
     "archetype": "color-coded list",
     "palette": "dark navy ground, lighter navy boxes, white ink, green live dot; the same at night",
-    "type": "default, position bold 28, rows 13"
+    "type": "default bold for names and numbers, position 28; labels 13 in capitals, monospace"
   },
   "hosts": [
     "raw.githubusercontent.com"
