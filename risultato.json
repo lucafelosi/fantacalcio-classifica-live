@@ -1,6 +1,6 @@
 {
  "giornata": 16,
- "aggiornato": "2026-12-23T21:43:45.248Z",
+ "aggiornato": "2026-12-23T21:55:23.804Z",
  "partiteConVoti": 10,
  "partiteTotali": 10,
  "definitiva": true,
@@ -12,7 +12,12 @@
    "punti": 87.5,
    "simulato": 87.5,
    "inAttesa": 0,
-   "distaccoDallaPrima": 7.5
+   "distaccoDallaPrima": 7.5,
+   "generale": {
+    "posizione": 11,
+    "punti": 1231.5,
+    "distaccoDallaPrima": 31.5
+   }
   },
   {
    "nome": "ALFA ACCIAI",
@@ -20,9 +25,18 @@
    "punti": 86,
    "simulato": 86,
    "inAttesa": 0,
-   "distaccoDallaPrima": 9
+   "distaccoDallaPrima": 9,
+   "generale": {
+    "posizione": 19,
+    "punti": 1213,
+    "distaccoDallaPrima": 50
+   }
   }
  ],
+ "generale": {
+  "dopoGiornata": 16,
+  "inCorso": false
+ },
  "classifica": [
   {
    "p": 1,

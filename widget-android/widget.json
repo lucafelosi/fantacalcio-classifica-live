@@ -1,6 +1,8 @@
-{"harness": "2.0", "platform": "android", 
+{
+  "harness": "2.0",
+  "platform": "android",
   "name": "Classifica Fantacalcio",
-  "prompt": "Un widget per la mia lega di fantacalcio con le mie due squadre, Alfa Acciai e Ori Martin: la posizione provvisoria nella giornata, il punteggio dei giocatori che hanno già giocato, il punteggio simulato se tutti gli altri prendessero 6, e la distanza dal primo posto. I dati arrivano da un file pubblico aggiornato ogni 15 minuti. Vorrei i due loghi delle squadre.",
+  "prompt": "Un widget per la mia lega di fantacalcio con le mie due squadre, Alfa Acciai e Ori Martin: la posizione provvisoria nella giornata, il punteggio dei giocatori che hanno già giocato, il punteggio simulato se tutti gli altri prendessero 6, e la distanza dal primo posto. I dati arrivano da un file pubblico aggiornato ogni 15 minuti. Vorrei i due loghi delle squadre. Aggiungi anche la posizione delle due squadre nella classifica generale.",
   "look": {
     "level": 3,
     "style": "Position digits",
@@ -11,7 +13,16 @@
     "palette": "white ground, light grey box, red accent; night: near black ground, soft red accent",
     "type": "default, digits bold, rows 13"
   },
-  "hosts": ["raw.githubusercontent.com"],
+  "hosts": [
+    "raw.githubusercontent.com"
+  ],
   "connector": null,
-  "updates": [{ "kind": "poll", "origin": "asked", "words": "ogni 15 minuti", "minutes": 15 }]
+  "updates": [
+    {
+      "kind": "poll",
+      "origin": "asked",
+      "words": "ogni 15 minuti",
+      "minutes": 15
+    }
+  ]
 }
