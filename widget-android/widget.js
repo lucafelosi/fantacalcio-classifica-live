@@ -2,18 +2,21 @@ const DATI = "https://raw.githubusercontent.com/lucafelosi/fantacalcio-classific
 const MIE = ["ALFA ACCIAI", "ORI MARTIN"], NOME = { "ALFA ACCIAI": "Alfa Acciai", "ORI MARTIN": "Ori Martin" }, CORTO = { "ALFA ACCIAI": "Alfa", "ORI MARTIN": "Ori" };
 const MINUTI = 15;
 const M = Modifier, { Normal, SemiBold } = FontWeight, middle = Alignment.CenterVertically, gap = Arrangement.spacedBy;
-const K = { ground: ColorProvider("#FFFFFF", "#14161B"), ink: ColorProvider("#14161B", "#FFFFFF"), soft: ColorProvider("#4A4F5A", "#B9BDC6"), box: ColorProvider("#F1F2F4", "#23262D"), accent: ColorProvider("#D0050F", "#FF6B74"), track: ColorProvider("#E1E3E8", "#343842"), paper: ColorProvider("#D0050F", "#FF6B74"), onMate: ColorProvider("#FFFFFF", "#14161B") };
+const K = { ground: ColorProvider("#0F1420", "#0F1420"), ink: ColorProvider("#FFFFFF", "#FFFFFF"), soft: ColorProvider("#A9B4C6", "#A9B4C6"), box: ColorProvider("#1B2333", "#1B2333"), accent: ColorProvider("#2EE66B", "#2EE66B"), track: ColorProvider("#2A3448", "#2A3448") };
+// The two shirts, drawn in the teams' colors only: [color, path] in a 100 x 96 field.
+const BODY = "M30 6L10 14L2 34L16 42L22 32L22 92L78 92L78 32L84 42L98 34L90 14L70 6Q50 22 30 6Z", NECK = "M30 6Q50 22 70 6L64 4Q50 14 36 4Z", CUFFS = "M2 34L16 42L18 38L4 30ZM98 34L84 42L82 38L96 30Z";
+const SHIRT = { "ALFA ACCIAI": [["#FFFFFF", BODY], ["#E1121A", NECK], ["#E1121A", CUFFS]], "ORI MARTIN": [["#E1121A", BODY], ["#FFFFFF", "M30 6L10 14L7 21Q30 14 50 22Q70 14 93 21L90 14L70 6Q50 22 30 6Z"], ["#1B1B1F", NECK], ["#1B1B1F", CUFFS]] };
+const shirt = (nome, w) => Canvas(M.size(w, w * 0.96).semantics({ contentDescription: "Maglia" }), { viewport: [100, 96] }, d => (SHIRT[nome] ?? []).forEach(([c, p]) => d.drawPath({ path: Path(p), color: Color(c) })));
 // SYSTEM. K: the colors. E = edge(ctx).
 const edge = ctx => (ctx.width < 150 || ctx.height < 130 ? 16 : 20);
 const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
 const well = (K, m, ...kids) => Column(m.background(K.box, RoundedCornerShape(16)).padding({ horizontal: 14, vertical: 12 }), ...kids);
 const disc = (icon, says, onClick, fill, ink, m = M, size = 40, enabled = true) => FilledIconButton(m.size(size), { onClick, enabled, colors: IconButtonDefaults.filledIconButtonColors({ containerColor: fill, contentColor: ink }) }, Icon(icon, M.size(20), { bold: true, contentDescription: says }));
-const digits = (K, text, size = 34) => CompositionLocalProvider(LocalLayoutDirection.provides(LayoutDirection.Ltr), Row(M.semantics({ contentDescription: String(text) }), { horizontalArrangement: Arrangement.spacedBy(3), verticalAlignment: Alignment.CenterVertically }, [...String(text)].map(c => (/\p{Nd}/u.test(c) ? Box(M.sizeIn({ minWidth: size * 0.9, minHeight: size * 1.4 }).background(K.paper, RoundedCornerShape(8)), { contentAlignment: Alignment.Center }, say(c, size, FontWeight.Bold, K.onMate)) : say(c, size, FontWeight.Bold, K.ink)))));
 
 widget = {
   initialState: { g: 0, pv: 0, pt: 10, def: false, n: 0, mie: [], at: 0, failed: 0 },
   refreshMinutes: MINUTI,
-  leftOut: { small: ["refresh"], tall: ["refresh"] },
+  leftOut: { small: ["refresh"], tall: ["refresh"], wide: ["refresh"] },
   async load(ctx) {
     const r = await fetch(DATI);
     if (!r.ok) throw new Error("status " + r.status);
@@ -35,34 +38,35 @@ widget = {
     const refresh = disc("arrowClockwise", "Aggiorna", action("refresh"), K.track, K.ink, M, 36);
     const top = bar => Row(M.fillMaxWidth().heightIn({ min: bar ? 36 : 20 }), { verticalAlignment: middle }, say(headText(inW - (bar ? 44 : 0)), 15, Normal, K.soft, M.weight(1)), bar ? refresh : null);
     if (!has) return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(4) }, top(!small && f !== "tall"), say(ctx.loadError || s.failed ? "Nessun dato ora" : "Carico i dati", 20, FontWeight.Bold, K.ink, M, { maxLines: 2 })));
-    const away = m => (m.gap > 0 ? "\u2212" + num.format(m.gap) : "0"), ord = m => m.gen + "\u00B0", withGen = s.mie.every(m => m.gen > 0);
-    // Small: each team a line with its name and simulated score, and its position on tiles at the end.
-    if (small) { const size = inH >= 150 && inW >= 120 ? 28 : 20, each = (inH - 20) / 2, k = Math.max(1, Math.min(3, Math.floor((each - 19 * fs) / (19 * fs))));
-      return root(Column(M.fillMaxSize().padding(E), top(false), LazyColumn(M.fillMaxWidth().weight(1), items(s.mie, { key: m => m.nome }, m => Row(M.fillMaxWidth().fillParentMaxHeight(1 / 2), { horizontalArrangement: gap(8), verticalAlignment: middle },
-        Column(M.weight(1), { verticalArrangement: gap(4) }, say(CORTO[m.nome], 13, SemiBold, K.ink), [["Sim. ", num.format(m.sim)], ["Dist. ", away(m)], withGen ? ["Gen. ", ord(m)] : null, ["Punti ", num.format(m.pt)]].filter(Boolean).slice(0, k).map(([x, y]) => say(x + y, 13, Normal, K.soft))), digits(K, m.pos, size)))))); }
-    // Wide: one line for each team: position, name, then the values in columns.
-    const cell = (name, value, w) => Column(M.width(w), { verticalArrangement: gap(4), horizontalAlignment: Alignment.End }, say(name, 13, Normal, K.soft), say(value, 13, SemiBold, K.ink));
-    const lineOf = (m, size, cols) => Row(M.fillMaxWidth().weight(1), { horizontalArrangement: gap(8), verticalAlignment: middle }, digits(K, m.pos, size),
-      say(inW - (size * 1.9 + 8) - cols * (Math.round(42 * fs) + 8) >= 96 ? NOME[m.nome] : CORTO[m.nome], 15, SemiBold, K.ink, M.weight(1)),
-      [["Sim.", num.format(m.sim)], ["Dist.", away(m)], withGen ? ["Gen.", ord(m)] : null, ["Punti", num.format(m.pt)]].filter(Boolean).slice(0, cols).map(([a, b]) => cell(a, b, Math.round(42 * fs))));
-    if (flat) return root(Row(M.fillMaxSize().padding({ horizontal: E, vertical: 8 }), { horizontalArrangement: gap(12), verticalAlignment: middle },
-      s.mie.map(m => Row(M.weight(1), { horizontalArrangement: gap(8), verticalAlignment: middle }, digits(K, m.pos, 20), say(CORTO[m.nome] + "\n" + num.format(m.sim) + " sim.", 13, SemiBold, K.ink, M.weight(1), { maxLines: 2 })))));
-    if (f === "wide") { const size = inW >= 300 ? 28 : 20, cols = Math.max(2, Math.min(4, Math.floor((inW - (size * 1.9 + 8) - 44) / (50 * fs))));
-      return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(4) }, top(true), s.mie.map(m => lineOf(m, size, cols)))); }
-    // Tall and large: each team in its box: name, position, its place among all the teams as dots, the values.
-    const card = (m, w, h, mod) => { const pad = w < 120 ? 10 : 14, inner = w - 2 * pad, size = inner >= 100 ? 28 : 20, headH = 20 * fs + 6 + size * 1.4;
-      const k = Math.max(1, Math.min(5, Math.floor((h - 2 * pad - headH - 6) / (25 * fs)))), left = h - 2 * pad - headH - k * 25 * fs, dots = left >= 40 && s.n > 0;
-      if (h - 2 * pad < headH + 6 + 25 * fs) return Row(mod.background(K.box, RoundedCornerShape(16)).padding(pad), { horizontalArrangement: gap(10), verticalAlignment: middle }, digits(K, m.pos, size),
-        Column(M.weight(1), { verticalArrangement: gap(4) }, say(inner - size * 1.9 - 10 >= 96 ? NOME[m.nome] : CORTO[m.nome], 15, SemiBold, K.ink), say("Sim. " + num.format(m.sim), 13, Normal, K.soft), h - 2 * pad >= 62 * fs ? say("Dist. " + away(m), 13, Normal, K.soft) : null));
-      const rows = [[inner < 100 ? "Sim." : "Simulato", num.format(m.sim)], ["Dist. 1\u00B0", away(m)], withGen ? ["Generale", ord(m)] : null, ["Punti", num.format(m.pt)], ["Attesa", String(m.att)]].filter(Boolean).slice(0, k);
-      return Column(mod.background(K.box, RoundedCornerShape(16)).padding(pad), { verticalArrangement: gap(6) },
-        say(inner >= 96 ? NOME[m.nome] : CORTO[m.nome], 15, SemiBold, K.ink),
-        Row({ horizontalArrangement: gap(8), verticalAlignment: middle }, digits(K, m.pos, size), say(inner >= 100 ? "su " + s.n : "/" + s.n, 13, Normal, K.soft)),
-        dots ? Dots(M.fillMaxWidth().weight(1).semantics({ contentDescription: "Posizione " + m.pos + " su " + s.n }), { data: Array.from({ length: s.n }, (_, i) => (i === m.pos - 1 ? 1 : i > m.pos - 1 ? 0.3 : 0)), columns: w >= 150 ? 14 : 10, gap: 0.3, color: K.accent, today: m.pos - 1 }) : Spacer(M.weight(1)),
-        rows.map(([a, b]) => Row(M.fillMaxWidth(), { verticalAlignment: middle }, say(a, 13, Normal, K.soft, M.weight(1)), say(b, 13, SemiBold, K.ink)))); };
-    if (f === "tall") { const h = (inH - 28 - 10) / 2;
-      return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(10) }, top(false), s.mie.map(m => card(m, inW, h, M.fillMaxWidth().weight(1))))); }
-    const bw = Math.floor((inW - 12) / 2), h = inH - 44;
-    return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(8) }, top(true), Row(M.fillMaxWidth().weight(1), { horizontalArrangement: gap(12) }, s.mie.map(m => card(m, bw, h, M.weight(1).fillMaxHeight())))));
+    const away = m => (m.gap > 0 ? "\u2212" + num.format(m.gap) : "0"), place = m => m.pos + "\u00B0", ord = m => m.gen + "\u00AA", withGen = s.mie.every(m => m.gen > 0);
+    const live = !s.def && !late ? Box(M.size(8).background(K.accent, CircleShape)) : null;
+    const head = bar => Row(M.fillMaxWidth().heightIn({ min: bar ? 36 : 20 }), { horizontalArrangement: gap(6), verticalAlignment: middle }, live, say(headText(inW - (bar ? 44 : 0) - 14), 15, Normal, K.soft, M.weight(1)), bar ? refresh : null);
+    // A team's line: shirt, name over its values, the position large at the end with the gap from first under it.
+    const lineOf = (m, w, h, mod) => { const pad = w < 200 ? 8 : 12, inner = w - 2 * pad, avail = h - 8, big = avail >= 54 * fs && inner >= 180 ? 28 : 20, two = avail >= (big * 1.25 + 19) * fs;
+      const box = mod.background(K.box, RoundedCornerShape(16)).padding({ horizontal: pad, vertical: 4 }), gen = withGen ? "Gen. " + ord(m) : num.format(m.pt) + " pt";
+      if (inner < 130) return Column(box, { verticalArrangement: gap(4, Alignment.CenterVertically) }, Row(M.fillMaxWidth(), { verticalAlignment: middle }, say(CORTO[m.nome], 15, SemiBold, K.ink, M.weight(1)), say(place(m), 15, FontWeight.Bold, K.ink)), avail >= 44 * fs ? say(gen, 13, Normal, K.soft) : null);
+      const sw = Math.min(inner >= 250 ? 44 : 32, Math.floor(avail / 0.96)), endW = Math.max(big * 1.9, two && inner >= 250 ? 84 * fs : 0), mid = inner - sw - 10 - endW - 10, full = mid >= 150 * fs;
+      return Row(box, { horizontalArrangement: gap(10), verticalAlignment: middle }, shirt(m.nome, sw),
+        Column(M.weight(1), { verticalArrangement: gap(4) }, say(mid >= 96 * fs ? NOME[m.nome] : CORTO[m.nome], 15, SemiBold, K.ink), two ? say(full ? "Punti " + num.format(m.pt) + (withGen ? " \u00B7 Gen. " + ord(m) : "") : gen, 13, Normal, K.soft) : null),
+        Column({ horizontalAlignment: Alignment.End, verticalArrangement: gap(2) }, say(place(m), big, FontWeight.Bold, K.ink), two ? say(inner >= 250 ? away(m) + " dal 1\u00B0" : away(m), 13, Normal, K.soft) : null)); };
+    if (small) { const each = (inH - 20 - 8) / 2;
+      return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(8) }, head(false), LazyColumn(M.fillMaxWidth().weight(1), { verticalArrangement: gap(6) }, items(s.mie, { key: m => m.nome }, m => lineOf(m, inW, each - 6, M.fillMaxWidth().fillParentMaxHeight(0.48)))))); }
+    if (flat) return root(Row(M.fillMaxSize().padding({ horizontal: E, vertical: 8 }), { horizontalArrangement: gap(8), verticalAlignment: middle }, s.mie.map(m => lineOf(m, (W - 2 * E - 8) / 2, H - 16, M.weight(1).fillMaxHeight()))));
+    if (f === "wide") { const each = (inH - 20 - 16) / 2;
+      return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(8) }, head(false), s.mie.map(m => lineOf(m, inW, each, M.fillMaxWidth().weight(1))))); }
+    // Tall and large: each team in its box: the line, its place among all the teams as dots, the values.
+    const card = (m, w, h, mod) => { const pad = w < 200 ? 10 : 14, inner = w - 2 * pad, wideCard = inner >= 250, sw = inner < 100 ? 28 : wideCard ? 52 : 36, topH = Math.max(sw, 24 + 17 * fs);
+      if (wideCard && h - 2 * pad < topH + 12 + 40 * fs) return lineOf(m, w, h, mod);
+      const list = [["Dal 1\u00B0", away(m)], ["Punti", num.format(m.pt)], withGen ? ["Generale", ord(m)] : null, ["In attesa", String(m.att)]].filter(Boolean);
+      const k = wideCard ? list.length : Math.max(0, Math.min(3, Math.floor((h - 2 * pad - topH - 8) / (23 * fs)))), valuesH = wideCard ? 40 * fs : k * 23 * fs, left = h - 2 * pad - topH - valuesH - 16, dots = left >= 40 && s.n > 0;
+      const values = wideCard ? Row(M.fillMaxWidth(), { horizontalArrangement: Arrangement.SpaceBetween }, list.map(([a, b]) => Column({ verticalArrangement: gap(4) }, say(a, 13, Normal, K.soft), say(b, 15, SemiBold, K.ink))))
+        : Column(M.fillMaxWidth(), { verticalArrangement: gap(6) }, list.slice(0, k).map(([a, b]) => Row(M.fillMaxWidth(), { verticalAlignment: middle }, say(inner < 100 && a === "In attesa" ? "Attesa" : a, 13, Normal, K.soft, M.weight(1)), say(b, 13, SemiBold, K.ink))));
+      return Column(mod.background(K.box, RoundedCornerShape(16)).padding(pad), { verticalArrangement: gap(8) },
+        Row(M.fillMaxWidth(), { horizontalArrangement: gap(8), verticalAlignment: middle }, shirt(m.nome, sw), Column(M.weight(1), { verticalArrangement: gap(4) }, say(inner - sw - 8 - (wideCard ? 60 : 0) >= 96 * fs ? NOME[m.nome] : CORTO[m.nome], 15, SemiBold, K.ink), wideCard ? null : say(inner >= 100 ? place(m) + " su " + s.n : place(m), 13, Normal, K.soft)),
+          wideCard ? Column({ horizontalAlignment: Alignment.End, verticalArrangement: gap(2) }, say(place(m), 28, FontWeight.Bold, K.ink), say("su " + s.n, 13, Normal, K.soft)) : null),
+        dots ? Dots(M.fillMaxWidth().weight(1).semantics({ contentDescription: "Posizione " + m.pos + " su " + s.n }), { data: Array.from({ length: s.n }, (_, i) => (i === m.pos - 1 ? 1 : i > m.pos - 1 ? 0.3 : 0)), columns: wideCard ? 24 : 10, gap: 0.3, color: K.accent, today: m.pos - 1 }) : Spacer(M.weight(1)),
+        k ? values : null); };
+    const bar = f === "large", each = (inH - (bar ? 36 : 20) - 20) / 2;
+    return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: gap(10) }, head(bar), s.mie.map(m => card(m, inW, each, M.fillMaxWidth().weight(1)))));
   },
 };
