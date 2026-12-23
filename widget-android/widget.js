@@ -3,7 +3,7 @@ const MIE = ["ALFA ACCIAI", "ORI MARTIN"], NOME = { "ALFA ACCIAI": "Alfa Acciai"
 const MINUTI = 15;
 const FOTO = "https://raw.githubusercontent.com/lucafelosi/fantacalcio-classifica-live/main/sfondo/";   // my own photo, cut for the low and for the high sizes
 const M = Modifier, { Normal, SemiBold } = FontWeight, middle = Alignment.CenterVertically, gap = Arrangement.spacedBy;
-const K = { ground: ColorProvider("#0F1420", "#0F1420"), ink: ColorProvider("#FFFFFF", "#FFFFFF"), soft: ColorProvider("#A9B4C6", "#A9B4C6"), box: Color("#0B0F18").copy({ alpha: 0.58 }), accent: ColorProvider("#2EE66B", "#2EE66B"), track: ColorProvider("#2A3448", "#2A3448") };
+const K = { ground: ColorProvider("#0F1420", "#0F1420"), ink: ColorProvider("#FFFFFF", "#FFFFFF"), soft: ColorProvider("#A9B4C6", "#A9B4C6"), box: Color("#0B0F18").copy({ alpha: 0.38 }), accent: ColorProvider("#2EE66B", "#2EE66B"), track: ColorProvider("#2A3448", "#2A3448") };
 // The two shirts, drawn in the teams' colors only: [color, path] in a 100 x 96 field.
 const BODY = "M30 6L10 14L2 34L16 42L22 32L22 92L78 92L78 32L84 42L98 34L90 14L70 6Q50 22 30 6Z", NECK = "M30 6Q50 22 70 6L64 4Q50 14 36 4Z", CUFFS = "M2 34L16 42L18 38L4 30ZM98 34L84 42L82 38L96 30Z";
 const SHIRT = { "ALFA ACCIAI": [["#FFFFFF", BODY], ["#E1121A", NECK], ["#E1121A", CUFFS]], "ORI MARTIN": [["#E1121A", BODY], ["#FFFFFF", "M30 6L10 14L7 21Q30 14 50 22Q70 14 93 21L90 14L70 6Q50 22 30 6Z"], ["#1B1B1F", NECK], ["#1B1B1F", CUFFS]] };
